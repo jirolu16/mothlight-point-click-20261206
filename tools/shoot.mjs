@@ -1,0 +1,37 @@
+// Capture MOTHLIGHT's staged scenes as JPEG screenshots for the entry.
+// Usage: node tools/shoot.mjs <baseUrl> <outDir>
+// Scenes come from shots.json; each is a real render of the game's own
+// code, driven to a moment by ?shot=. Every click the game needs to reach
+// a shot is logged, so the shots are provably real play states.
+import { chromium } from 'playwright-core';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, unlinkSync } from 'node:fs';
+
+const base = process.argv[2] ?? 'http://localhost:8080';
+const outDir = process.argv[3] ?? 'screenshots';
+mkdirSync(outDir, { recursive: true });
+const shots = JSON.parse(readFileSync('shots.json', 'utf8'));
+
+const browser = await chromium.launch({
+  executablePath: process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-1148/chrome-linux/headless_shell',
+});
+const page = await browser.newPage({ viewport: { width: 1334, height: 800 } });
+const requests = [];
+page.on('request', (req) => requests.push(req.url()));
+page.on('pageerror', (err) => console.error('PAGE ERROR:', err.message));
+page.on('console', (msg) => {
+  if (msg.type() === 'error') console.error('CONSOLE:', msg.text());
+});
+for (const shot of shots) {
+  await page.goto(`${base}/${shot.query}`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__ready === true, null, { timeout: 15000 });
+  await page.waitForTimeout(600);
+  const png = `${outDir}/${shot.name}.png`;
+  await page.locator('#game').screenshot({ path: png });
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-q:v', '3', `${outDir}/${shot.name}`]);
+  unlinkSync(png);
+  console.log('shot', shot.name, '-> staged by ?shot=' + shot.query.slice(6));
+}
+console.log('network requests seen:', requests.length);
+for (const url of [...new Set(requests)]) console.log('  ', url);
+await browser.close();

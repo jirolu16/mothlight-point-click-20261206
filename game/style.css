@@ -1,0 +1,41 @@
+/* MOTHLIGHT — the page around the canvas. Dark harbour colours, the game
+   centred, nothing else on the page to distract from it. */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #0e0a16;
+  color: #f2e8d0;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+main {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+canvas#game {
+  width: min(1280px, 96vw);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  box-sizing: border-box;
+  background: #14101e;
+  border: 2px solid #3a2a18;
+  box-shadow: 0 0 60px rgba(255, 200, 110, 0.12);
+  image-rendering: auto;
+  cursor: default;
+}
+
+p.hint {
+  margin: 0;
+  font-size: 14px;
+  font-style: italic;
+  color: #c9b48a;
+  text-align: center;
+  max-width: 1280px;
+}
