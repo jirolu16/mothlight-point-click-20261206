@@ -41,6 +41,7 @@ function linesFor(state) {
   return [
     { who: 'Bram', text: 'Oil can, matches, hand lantern. That\u2019s your kit, Wren. The cottage has all three.' },
     { who: 'Bram', text: 'And if the moths are on the lens, don\u2019t shoo them. Give them a light to follow instead.' },
+    { who: 'Bram', text: 'The keeper taught me one thing, Wren: a lamp is just a promise you keep every night.' },
   ];
 }
 
